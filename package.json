@@ -1,0 +1,6 @@
+{
+  "name": "merchant-advance-bnpl-true-cost-decoder",
+  "private": true,
+  "license": "MIT",
+  "scripts": { "test": "node --test" }
+}

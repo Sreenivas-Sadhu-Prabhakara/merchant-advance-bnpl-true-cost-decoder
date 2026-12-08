@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+  <title>Merchant-Advance / BNPL True-Cost Decoder — factor rate to APR · Open MSME</title>
+  <meta name="description" content="Enter the advance amount, factor rate, holdback % and your expected daily sales; see the true APR, the payback date and a week-by-week cash-flow-drag simulation. Free, runs in your browser — for small businesses in India and the Philippines.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="Merchant-Advance / BNPL True-Cost Decoder · Open MSME">
+  <meta property="og:description" content="A &quot;1.30 factor rate&quot; repaid from 15% of daily sales can cost close to 200% a year. Decode any merchant cash advance or revenue-based offer into an APR, a payback date and its drag on your daily cash.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/accent.css">
+  <link rel="stylesheet" href="assets/tool.css">
+  <script src="assets/theme-init.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">
+        <span class="dot"></span><b>Open MSME</b><span class="tag">true cost</span>
+      </a>
+      <span class="sp"></span>
+      <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+      <button class="themer" data-themer type="button">Theme</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div class="eyebrow">Finance · India &amp; Philippines</div>
+        <h1>What does that merchant advance really cost?</h1>
+        <p class="lede">Revenue-based advances and merchant BNPL are priced with a factor rate and repaid from a slice of every day’s sales. Enter the offer and your sales to see the true APR, the day you will be clear of it, and how much of your daily cash it takes until then.</p>
+        <div class="who">
+          <span class="pill">Merchant cash advances</span>
+          <span class="pill">Revenue-based financing</span>
+          <span class="pill">Runs in your browser</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <div class="cols calc">
+        <section class="card" aria-labelledby="in-h">
+          <h2 id="in-h">The offer and your sales</h2>
+
+          <div class="field">
+            <label id="cur-l">Currency</label>
+            <div class="seg" role="group" aria-labelledby="cur-l">
+              <button type="button" data-cur="INR" aria-pressed="true">₹ INR</button>
+              <button type="button" data-cur="PHP" aria-pressed="false">₱ PHP</button>
+            </div>
+          </div>
+
+          <div class="row2">
+            <div class="field">
+              <label for="advance">Advance amount</label>
+              <div class="inp has-pre">
+                <span class="pre cursym">₹</span>
+                <input type="text" id="advance" inputmode="decimal" autocomplete="off">
+              </div>
+            </div>
+            <div class="field">
+              <label for="factor">Factor rate <span class="hint">1.30 = repay 1.30 per 1.00</span></label>
+              <div class="inp has-suf">
+                <input type="text" id="factor" inputmode="decimal" autocomplete="off">
+                <span class="suf">×</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="row2">
+            <div class="field">
+              <label for="fees">Upfront fees <span class="hint">deducted from the payout</span></label>
+              <div class="inp has-pre">
+                <span class="pre cursym">₹</span>
+                <input type="text" id="fees" inputmode="decimal" autocomplete="off">
+              </div>
+            </div>
+            <div class="field">
+              <label for="holdback">Holdback <span class="hint">% of sales taken daily</span></label>
+              <div class="inp has-suf">
+                <input type="text" id="holdback" inputmode="decimal" autocomplete="off">
+                <span class="suf">%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="row2">
+            <div class="field">
+              <label for="dailySales">Expected sales <span class="hint">per trading day</span></label>
+              <div class="inp has-pre">
+                <span class="pre cursym">₹</span>
+                <input type="text" id="dailySales" inputmode="decimal" autocomplete="off">
+              </div>
+            </div>
+            <div class="field">
+              <label for="share">Sales the holdback applies to <span class="hint">e.g. card / QR only</span></label>
+              <div class="inp has-suf">
+                <input type="text" id="share" inputmode="decimal" autocomplete="off">
+                <span class="suf">%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="row2">
+            <div class="field">
+              <label for="tradingDays">Trading days a week</label>
+              <div class="inp">
+                <select id="tradingDays">
+                  <option value="7">7 — open every day</option>
+                  <option value="6">6 — closed Sunday</option>
+                  <option value="5">5 — closed Sat &amp; Sun</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="start">Date you receive the money</label>
+              <div class="inp">
+                <input type="date" id="start">
+              </div>
+            </div>
+          </div>
+
+          <div class="row2">
+            <div class="field">
+              <label for="costPct">Running costs <span class="hint">% of sales: stock, wages, rent</span></label>
+              <div class="inp has-suf">
+                <input type="text" id="costPct" inputmode="decimal" autocomplete="off">
+                <span class="suf">%</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="swing">Sales swing to test <span class="hint">slower / faster</span></label>
+              <div class="inp has-suf">
+                <input type="text" id="swing" inputmode="numeric" autocomplete="off">
+                <span class="suf">± %</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="btnrow">
+            <button class="btn ghost" id="print" type="button">Print / Save PDF</button>
+            <button class="btn ghost" id="reset" type="button">Reset to example</button>
+          </div>
+        </section>
+
+        <section class="card sticky" aria-labelledby="res-h">
+          <h2 id="res-h">True cost</h2>
+          <div class="note errs" id="errors" role="alert" hidden></div>
+          <div id="result" aria-live="polite">
+            <div class="result-primary">
+              <div class="k">True APR — the yearly rate this advance works out to</div>
+              <div class="v" id="apr">—</div>
+              <div class="sub" id="apr-sub">—</div>
+            </div>
+
+            <table class="breakdown">
+              <tbody>
+                <tr><th scope="row">You receive <span class="hint">advance less fees</span></th><td class="num" id="r-net">—</td></tr>
+                <tr><th scope="row">You repay</th><td class="num" id="r-payback">—</td></tr>
+                <tr class="total"><th scope="row">Cost of the advance</th><td class="num" id="r-charge">—</td></tr>
+                <tr><th scope="row">Cost per 100 received</th><td class="num" id="r-per100">—</td></tr>
+                <tr><th scope="row">Holdback each trading day</th><td class="num" id="r-remit">—</td></tr>
+                <tr><th scope="row">Paid back in</th><td class="num" id="r-days">—</td></tr>
+                <tr><th scope="row">Payback date</th><td class="num" id="r-date">—</td></tr>
+                <tr><th scope="row">You have handed back all you received by</th><td class="num" id="r-even">—</td></tr>
+              </tbody>
+            </table>
+
+            <p class="dragline" id="dragline"></p>
+          </div>
+        </section>
+      </div>
+
+      <section class="card wide" aria-labelledby="sc-h" id="sc-card">
+        <h2 id="sc-h">If sales come in slower or faster</h2>
+        <div class="tablewrap">
+          <table class="breakdown" id="scen"></table>
+        </div>
+        <p class="fine">A factor rate is a fixed price: you repay the same total in every row. Faster sales clear it sooner, which makes the yearly rate <em>higher</em>; slower sales lower the rate but stretch the holdback over more days.</p>
+      </section>
+
+      <section class="card wide" aria-labelledby="dr-h" id="dr-card">
+        <h2 id="dr-h">Cash-flow drag until payback</h2>
+        <p class="fine" id="dr-note"></p>
+        <div class="tablewrap">
+          <table class="breakdown" id="drag"></table>
+        </div>
+      </section>
+
+      <section class="prose">
+        <h2>How it works</h2>
+        <p>A <strong>factor rate</strong> is not an interest rate. It fixes the total you repay — <code>advance × factor</code> — on day one, however quickly or slowly you repay it. A factor of 1.30 sounds like “30%”, but you rarely keep the money for a year: the lender takes a <strong>holdback</strong>, a set percentage of each day’s sales, until the total is cleared. Paying a 30% fee on money you hold for under four months, and hand back a little every day, is far more expensive than a 30% a year loan.</p>
+        <p>This tool plays the advance forward one day at a time: every trading day the holdback is taken from that day’s sales until nothing is owed. That gives the <strong>payback date</strong>. It then finds the single daily rate at which all those remittances are worth exactly the cash you actually received (the advance less upfront fees). That daily rate × 365 is the <strong>APR</strong>; compounding it daily gives the <strong>effective annual rate</strong>. Finally it sets the holdback against your own running costs to show the <strong>cash-flow drag</strong>: what is left in the till each day while the advance is being repaid.</p>
+
+        <h2>Worked example</h2>
+        <p>You are offered <strong>5,00,000</strong> at a factor rate of <strong>1.30</strong>, with a 10,000 processing fee deducted, repaid from <strong>15%</strong> of daily sales. You sell about 40,000 a day, seven days a week.</p>
+        <p>You receive 4,90,000 and owe <code>5,00,000 × 1.30 = 6,50,000</code>. The holdback is <code>40,000 × 15% = 6,000</code> a day, so the advance is cleared in 109 days (108 days of 6,000 and a last 2,000). The cost is 1,60,000 — about 32.65 for every 100 you received — and the true APR is <strong>198.81%</strong> (626.22% a year when compounded daily). If your running costs are 80% of sales, your margin is 8,000 a day and the holdback takes three quarters of it: you keep 2,000 a day for almost four months.</p>
+        <p>If sales run 30% slower the same 6,50,000 takes 155 days and the APR falls to about 139%; 30% faster and it is gone in 84 days at about 258%. The price never changes — only how long the drag lasts.</p>
+
+        <h2>The rules behind it</h2>
+        <div class="tablewrap">
+          <table class="breakdown rules">
+            <thead><tr><th>Where</th><th>Rule</th><th>What it asks of lenders</th><th>What this tool does with it</th></tr></thead>
+            <tbody>
+              <tr><td>India</td><td>RBI circular “Key Facts Statement (KFS) for Loans &amp; Advances”, 15 April 2024</td><td>Retail and MSME term-loan borrowers must get a KFS showing the Annual Percentage Rate — interest plus all other charges.</td><td>Turns the factor rate, fees and holdback into an all-in APR you can set beside a lender’s KFS, or use to ask for one.</td></tr>
+              <tr><td>India</td><td>RBI “Guidelines on Digital Lending”, 2 September 2022 (and the RBI directions that carry them forward)</td><td>Digital loans must disclose the all-inclusive cost as an APR upfront in the KFS.</td><td>Counts upfront fees as part of the cost of credit, not as a separate line.</td></tr>
+              <tr><td>Philippines</td><td>Republic Act No. 3765, the Truth in Lending Act</td><td>Before the credit is given, the creditor must disclose in writing the finance charge in pesos and as a simple annual rate on the outstanding unpaid balance.</td><td>Shows the finance charge (factor fee + upfront fees) in pesos and as an annual rate.</td></tr>
+              <tr><td>Philippines</td><td>BSP Circular No. 730, series of 2011 (updated Truth in Lending rules)</td><td>BSP-supervised lenders must disclose the effective interest rate — the rate that discounts the scheduled payments back to the net loan proceeds.</td><td>Uses the same discounted-cash-flow method on the daily remittances; shows both the APR and the compounded effective annual rate.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="fine">No statutory rate, cap or threshold is built in — every figure is your own input. Some advances are written as a purchase of future sales rather than as a loan, and whether these disclosure rules reach a particular provider or product depends on how it is structured and who offers it: check current rules. The arithmetic of what it costs you is the same either way.</p>
+
+        <details class="assumptions">
+          <summary>Assumptions &amp; limits</summary>
+          <p>The money arrives on the date you enter and the first holdback is taken on the next trading day. Sales are the same on every trading day; the “slower / faster” table shows what a steady change in sales does. Real sales are lumpier — weekends, festivals, typhoon weeks — so treat the payback date as a central estimate.</p>
+          <p>The holdback is taken every trading day at <code>sales × share × holdback %</code> until the payback amount is cleared; the last remittance is whatever is still owed. A 6-day week is closed on Sunday, a 5-day week on Saturday and Sunday. Public holidays are not modelled.</p>
+          <p>Upfront fees are counted as deducted from the advance on day one. Enter the total — processing or origination fee, documentation, and any tax on them.</p>
+          <p>APR is the daily rate × 365. The effective annual rate compounds the daily rate over 365 days and becomes very large for short, expensive advances; both describe the same cash flows. Lenders’ own disclosures may annualise either way — check current rules.</p>
+          <p>Running costs are a flat percentage of sales. Rent and salaries that do not shrink when sales fall will make a slow month tighter than the table shows. Leave running costs blank to see sales less holdback only.</p>
+          <p>Money is held as whole paise/centavos — never as binary fractions. Only the rate search uses floating point, because a rate is not money.</p>
+          <p>Not modelled: fixed daily or weekly instalments (those are ordinary loans with a schedule), minimum-payment or “true-up” clauses, early-payoff discounts, renewals that roll an unpaid balance into a new advance, late fees, and tax treatment of the fee.</p>
+          <p>Nothing you type is stored or sent anywhere; the page makes no network calls. Switching currency changes the symbol and number grouping; it does not convert amounts.</p>
+        </details>
+
+        <div class="note">A check on an offer, not financial or legal advice. Ask the provider for the written total repayable, every fee, and the APR or effective interest rate, and compare them with these figures before you sign.</div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <span>Open MSME · open-source tool for MSMEs in India &amp; the Philippines · MIT</span>
+      <span><a href="https://github.com/Sreenivas-Sadhu-Prabhakara/merchant-advance-bnpl-true-cost-decoder">Source</a> · <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+    </div>
+  </footer>
+
+  <script src="assets/ui.js"></script>
+  <script src="assets/advance.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
