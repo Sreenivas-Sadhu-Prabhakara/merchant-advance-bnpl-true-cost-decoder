@@ -17,14 +17,21 @@
   var TRADING = [5, 6, 7];        // trading days a week: 5 = closed Sat + Sun, 6 = closed Sun
 
   // Parse a non-negative decimal string into a BigInt with `dp` decimal places.
-  // "" -> 0n. Invalid or negative -> null. Extra digits round half-up. Commas ignored.
+  // "" -> 0n. Invalid or negative -> null. Extra digits round half-up. A comma is read only as a
+  // thousands separator, 1,00,000 or 100,000; "8,5" or "1,00,00" is refused, never read as 85 or 10000.
   function parseScaled(text, dp) {
-    var t = String(text == null ? "" : text).trim().replace(/,/g, "");
+    var t = String(text == null ? "" : text).trim();
     if (t === "") return 0n;
-    var m = /^(\d*)(?:\.(\d*))?$/.exec(t);
-    if (!m || (m[1] === "" && !m[2])) return null;
+    var m = /^([\d,]*)(?:\.(\d*))?$/.exec(t);
+    if (!m) return null;
+    var whole = m[1];
+    if (whole.indexOf(",") >= 0) {
+      if (!/^\d{1,3}(,\d{3})+$/.test(whole) && !/^\d{1,2}(,\d{2})*,\d{3}$/.test(whole)) return null;
+      whole = whole.replace(/,/g, "");
+    }
+    if (whole === "" && !m[2]) return null;
     var frac = m[2] || "";
-    var v = BigInt((m[1] || "0") + (frac + "0".repeat(dp)).slice(0, dp));
+    var v = BigInt((whole || "0") + (frac + "0".repeat(dp)).slice(0, dp));
     if (frac.length > dp && frac.charCodeAt(dp) >= 53) v += 1n; // '5'..'9'
     return v;
   }
@@ -42,6 +49,11 @@
   function toDecimalString(v, dp) {
     var neg = v < 0n, a = neg ? -v : v, s = a.toString().padStart(dp + 1, "0");
     return (neg ? "-" : "") + s.slice(0, s.length - dp) + (dp ? "." + s.slice(s.length - dp) : "");
+  }
+
+  // Says what was typed, so "8,5" is visibly refused rather than silently read as 85.
+  function notNumber(what, text) {
+    return what + " \u201c" + String(text).trim() + "\u201d is not a number. Write 1,00,000 or 100,000, with a point for decimals.";
   }
 
   /* ---------- dates (UTC, ISO strings) ---------- */
@@ -119,37 +131,37 @@
     var scale = BigInt(salesPct == null ? 100 : salesPct);
 
     var A = parseMoney(o.advance);
-    if (A === null) errors.push("Advance amount is not a number.");
+    if (A === null) errors.push(notNumber("Advance amount", o.advance));
     else if (A <= 0n) errors.push("Enter the advance amount.");
     else if (A > MAX_ADVANCE) errors.push("Advance amount is too large for this tool.");
 
     var f = parseRate(o.factor);
-    if (f === null) errors.push("Factor rate is not a number.");
+    if (f === null) errors.push(notNumber("Factor rate", o.factor));
     else if (f === 0n) errors.push("Enter the factor rate.");
     else if (f < RS) errors.push("A factor rate is 1 or more — 1.30 means you repay 1.30 for every 1.00 advanced. If you were quoted a fee of 30%, enter 1.30.");
     else if (f > MAX_FACTOR) errors.push("Factor rate looks wrong — over 10.");
 
     var F = parseMoney(o.fees);
-    if (F === null) errors.push("Upfront fees is not a number.");
+    if (F === null) errors.push(notNumber("Upfront fees", o.fees));
     else if (A !== null && A > 0n && F >= A) errors.push("Upfront fees must be less than the advance.");
 
     var h = parseRate(o.holdback);
-    if (h === null) errors.push("Holdback is not a number.");
+    if (h === null) errors.push(notNumber("Holdback", o.holdback));
     else if (h <= 0n) errors.push("Enter the holdback percentage.");
     else if (h > PCT) errors.push("Holdback cannot be more than 100%.");
 
     // Blank share = the holdback applies to all sales.
     var sh = String(o.share == null ? "" : o.share).trim() === "" ? PCT : parseRate(o.share);
-    if (sh === null) errors.push("Share of sales is not a number.");
+    if (sh === null) errors.push(notNumber("Share of sales", o.share));
     else if (sh <= 0n || sh > PCT) errors.push("Share of sales the holdback applies to must be above 0% and at most 100%.");
 
     var S = parseMoney(o.dailySales);
-    if (S === null) errors.push("Expected daily sales is not a number.");
+    if (S === null) errors.push(notNumber("Expected daily sales", o.dailySales));
     else if (S <= 0n) errors.push("Enter your expected sales per trading day.");
     else if (S > MAX_ADVANCE) errors.push("Expected daily sales is too large for this tool.");
 
     var cost = parseRate(o.costPct);
-    if (cost === null) errors.push("Running costs is not a number.");
+    if (cost === null) errors.push(notNumber("Running costs", o.costPct));
     else if (cost > PCT) errors.push("Running costs cannot be more than 100% of sales.");
 
     var perWeek = parseInt(o.tradingDays, 10);

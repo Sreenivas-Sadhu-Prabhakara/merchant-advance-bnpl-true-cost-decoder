@@ -220,3 +220,19 @@ test("validation: holdback too small to ever pay back", () => {
   assert.ok(edge.days <= A.MAX_DAYS);
   near(A.presentValue(edge.dailyRate, edge.flows.map(Number)), Number(edge.net), 1, "long-run present value");
 });
+
+test("commas: only well-formed thousands groups are read; anything else is refused, quoting what was typed", () => {
+  assert.equal(A.parseMoney("5,00,000"), 50000000n);   // Indian grouping
+  assert.equal(A.parseMoney("500,000"), 50000000n);    // international grouping
+  assert.equal(A.parseMoney("1,234.5"), 123450n);
+  assert.equal(A.parseRate("8,5"), null);              // decimal comma: was read as an 85% holdback
+  assert.equal(A.parseMoney("1,00,00"), null);         // misplaced group: was read as 10,000
+  assert.equal(A.parseMoney("80,50"), null);
+  assert.equal(A.parseMoney("1,000,00"), null);
+  const e = run({ holdback: "8,5" }).errors;
+  assert.equal(e.length, 1);
+  assert.match(e[0], /Holdback “8,5” is not a number/);
+  assert.match(run({ advance: "1,00,00" }).errors[0], /Advance amount “1,00,00”/);
+  // A well-formed amount still gives the same answer as the bare digits.
+  assert.equal(run({ advance: "5,00,000", dailySales: "40,000" }).aprNominal, run({}).aprNominal);
+});
